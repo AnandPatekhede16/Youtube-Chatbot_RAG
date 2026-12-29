@@ -3,17 +3,20 @@
 # 🎬 TubeMind AI
 ### Production-Grade YouTube RAG, Audience Intelligence & Interactive Study Platform
 
-[![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-1.40%2B-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![LangChain](https://img.shields.io/badge/LangChain-v0.2-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)](https://www.langchain.com/)
-[![FAISS](https://img.shields.io/badge/FAISS-Vector%20Store-00599C?style=for-the-badge&logo=meta&logoColor=white)](https://github.com/facebookresearch/faiss)
-[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-3.8%20Flash-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev/)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-1.66-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-TubeMind%20AI-00C853?style=for-the-badge&logo=streamlit&logoColor=white)](https://tubemindai.streamlit.app/)
+[![LangChain](https://img.shields.io/badge/LangChain-1.4.6-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)](https://www.langchain.com/)
+[![FAISS](https://img.shields.io/badge/FAISS-1.15.1-00599C?style=for-the-badge&logo=meta&logoColor=white)](https://github.com/facebookresearch/faiss)
+[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-3.5%20Flash--Lite-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev/)
 [![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4o--mini-412991?style=for-the-badge&logo=openai&logoColor=white)](https://openai.com/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
 
+### 🚀 **[Live App → tubemindai.streamlit.app](https://tubemindai.streamlit.app/)**
+
 **Deep semantic search across 2+ hour long-form videos with exact timestamp citations (`[MM:SS]`), in-sync interactive video player seeking, voice-to-voice interaction, concept flashcards, comprehension quizzes, visual Mermaid mind maps, and real-time public audience intelligence without API quota limits.**
 
-[Features](#-key-features--architectural-pillars) • [Architecture](#-system-architecture) • [Module Breakdown](#-sequential-module-by-module-breakdown) • [Getting Started](#-step-by-step-installation--setup) • [Live Usage](#-how-to-run-the-application) • [Troubleshooting](#-troubleshooting--faq)
+[Live Demo](https://tubemindai.streamlit.app/) • [Features](#-key-features--architectural-pillars) • [Architecture](#-system-architecture) • [Module Breakdown](#-sequential-module-by-module-breakdown) • [Getting Started](#-step-by-step-installation--setup) • [Cloud Deployment](#-cloud-deployment-streamlit-community-cloud) • [Troubleshooting](#-troubleshooting--faq)
 
 </div>
 
@@ -27,11 +30,12 @@
 5. [Sequential Module-by-Module Breakdown](#-sequential-module-by-module-breakdown)
 6. [Step-by-Step Installation & Setup](#-step-by-step-installation--setup)
 7. [How to Run the Application](#-how-to-run-the-application)
-8. [Edge Cases & Resilience Matrix](#-edge-cases--resilience-matrix)
-9. [Pre-Tested Benchmark Videos](#-pre-tested-benchmark-videos)
-10. [Troubleshooting & FAQ](#-troubleshooting--faq)
-11. [Roadmap & Contributing](#-roadmap--contributing)
-12. [License & Credits](#-license)
+8. [Cloud Deployment (Streamlit Community Cloud)](#-cloud-deployment-streamlit-community-cloud)
+9. [Edge Cases & Resilience Matrix](#-edge-cases--resilience-matrix)
+10. [Pre-Tested Benchmark Videos](#-pre-tested-benchmark-videos)
+11. [Troubleshooting & FAQ](#-troubleshooting--faq)
+12. [Roadmap & Contributing](#-roadmap--contributing)
+13. [License & Author](#-license)
 
 ---
 
@@ -76,9 +80,9 @@ chunks = RecursiveCharacterTextSplitter().create_documents([transcript])
 
 ### 4. ⚡ Multi-Model Cascading Fallback Chain
 * Completely immune to `503 UNAVAILABLE` (high traffic) and `429 RESOURCE_EXHAUSTED` (quota limits).
-* Automatically cascades through a resilient fallback priority:
-  $$\text{gemini-3.5-flash} \longrightarrow \text{gemini-3.5-flash-lite} \longrightarrow \text{gemini-3-flash-preview}$$
-* Features exponential backoff with jitter to guarantee 99.9% uptime.
+* Prioritizes ultra-fast free-tier latency and cascades automatically:
+  $$\text{gemini-3.5-flash-lite} \longrightarrow \text{gemini-3.1-flash-lite} \longrightarrow \text{gemini-3.8-flash} \longrightarrow \text{gemini-3.5-flash}$$
+* Fails over immediately on `429` quota exhaustion and retries briefly on `503` transient spikes.
 
 ### 5. 🎓 Smart Study & Concept Learning Hub
 * **Comprehension Quizzes**: Generates 5-question multiple choice quizzes with instant automated scoring, explanations, and timestamp citations.
@@ -213,7 +217,8 @@ D:\Youtube Chatbot\
     ├── test_pipeline.py           # End-to-end integration and fallback tests
     ├── test_audio_fallback.py     # Unit tests for Whisper audio extraction & fallback
     ├── test_study_and_player.py   # Unit tests for voice, player, and study components
-    └── test_repurpose_and_history.py # Unit tests for repurposing & history services
+    ├── test_repurpose_and_history.py # Unit tests for repurposing & history services
+    └── test_buttons_and_navigation.py # Unit tests for JSON resilience & refresh logic
 ```
 
 ---
@@ -286,7 +291,7 @@ D:\Youtube Chatbot\
 * Checks disk cache before embedding: previously indexed videos load in **0.05 seconds**.
 
 ### 12. `src/rag_engine.py` — Conversational Engine with Resilience
-* **Multi-Model Fallback**: Uses `invoke_with_resilience` to cascade across `gemini-3.8-flash`, `gemini-3.5-flash`, and `gemini-3-flash-preview` if high traffic (`503`) or quota limits (`429`) occur.
+* **Multi-Model Fallback**: Uses `invoke_with_resilience` to cascade across `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.8-flash`, and `gemini-3.5-flash` if high traffic (`503`) or quota limits (`429`) occur.
 * **Dual-Context Grounding**: System prompt provides both the **video transcript** and **audience comments data**, allowing users to ask questions about both the video content and audience reactions.
 * **Conversational Memory**: Rephrases follow-up questions in light of chat history.
 * **Executive Summaries**: Produces comprehensive digests with core breakthroughs and action items.
@@ -348,7 +353,7 @@ Open `.env` in any text editor and paste your API key:
 ```ini
 AI_PROVIDER=gemini
 GEMINI_API_KEY=your_actual_gemini_api_key_here
-GEMINI_CHAT_MODEL=gemini-3.8-flash
+GEMINI_CHAT_MODEL=gemini-3.5-flash-lite
 GEMINI_EMBEDDING_MODEL=models/gemini-embedding-001
 
 # Optional: Groq API Key for ultra-fast Whisper speech recognition fallback
@@ -386,7 +391,47 @@ python tests/test_study_and_player.py
 
 # Run viral repurposing and analysis history tests
 python tests/test_repurpose_and_history.py
+
+# Run button state, JSON extraction resilience, and cache tests
+python tests/test_buttons_and_navigation.py
 ```
+
+---
+
+## ☁️ Cloud Deployment (Streamlit Community Cloud)
+
+TubeMind AI is live and publicly deployed on **Streamlit Community Cloud** (Free Tier):
+
+> 🌐 **Live URL:** **[https://tubemindai.streamlit.app/](https://tubemindai.streamlit.app/)**
+
+### Deployment Configuration
+| Setting | Value |
+| :--- | :--- |
+| **Platform** | [Streamlit Community Cloud](https://share.streamlit.io/) |
+| **Repository** | `AnandPatekhede16/Youtube-Chatbot_RAG` |
+| **Branch** | `main` |
+| **Main File Path** | `app.py` |
+| **Python Version** | `3.11` |
+| **Dependencies** | Pinned in `requirements.txt` for reproducible builds |
+
+### Secrets Configuration (TOML)
+In **Streamlit Cloud → App Settings → Secrets**, configure your runtime environment variables (never commit `.env` to Git):
+```toml
+AI_PROVIDER = "gemini"
+GEMINI_API_KEY = "your_actual_gemini_api_key_here"
+GEMINI_CHAT_MODEL = "gemini-3.5-flash-lite"
+GEMINI_EMBEDDING_MODEL = "models/gemini-embedding-001"
+
+# Optional: Whisper audio transcription fallback
+# GROQ_API_KEY = "your_actual_groq_api_key_here"
+```
+
+### Security Hardening & Production Notes
+* **No Frontend Secret Leakage**: Server-side API keys (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `GROQ_API_KEY`) are **never pre-filled** into Streamlit `st.text_input` widget values (`value=""`). The UI only displays a status indicator (`🔒 Server Gemini API key is configured.`) and accepts optional user-entered overrides.
+* **Git Hygiene**: `.env`, `storage/`, `.venv/`, and `.streamlit/` are excluded via `.gitignore`.
+* **Ephemeral Free-Tier Storage**: On Streamlit Community Cloud, local `storage/` caches (transcripts, FAISS indexes, `history.json`) reset on container restart or redeploy.
+* **Sleep/Wake Behavior**: Free-tier apps sleep after inactivity and wake automatically in ~15–30 seconds when visited.
+* **Cloud IP Considerations**: Some videos may encounter YouTube rate limiting (`429`) from shared cloud datacenter IPs; the built-in fallback chain helps gracefully handle missing captions.
 
 ---
 
@@ -395,7 +440,7 @@ python tests/test_repurpose_and_history.py
 | Edge Case Scenario | Naive System Behavior | TubeMind AI Resilience Architecture |
 | :--- | :--- | :--- |
 | **Creator disabled subtitles** | Throws `TranscriptsDisabled` and crashes. | Cascades to **Groq Whisper Audio Fallback** for 100% speech recovery, then safely defaults to 50+ video chapters and description markers. |
-| **Google server model deprecations / 404** | Crashes with `404 NOT_FOUND`. | Automatically upgraded to modern `gemini-3.8-flash` with graceful multi-model fallback. |
+| **Google server model deprecations / 404** | Crashes with `404 NOT_FOUND`. | Uses fast `gemini-3.5-flash-lite` primary with graceful multi-model fallback chain. |
 | **Google server high demand (`503`)** | Crashes with `503 UNAVAILABLE`. | Automatically cascades to backup flash models with backoff retry. |
 | **Free-tier rate limits (`429`)** | Crashes during large embeddings. | Batching engine (50 chunks/batch) pauses and retries automatically with exponential backoff. |
 | **Re-opening previously indexed video** | Re-downloads and re-embeds (slow & costly). | Instantly reloads from disk cache in 0.05 seconds with $0 API cost. |
@@ -423,7 +468,7 @@ Some creators turn off closed captions. TubeMind AI automatically handles this b
 
 <details>
 <summary><b>2. Error: <code>503 UNAVAILABLE</code> / High Demand</b></summary>
-Google Gemini free tier occasionally experiences temporary load spikes. TubeMind AI's built-in <b>Multi-Model Resilience Chain</b> automatically retries the request using <code>gemini-3.5-flash-lite</code> or <code>gemini-3-flash-preview</code> without crashing your session.
+Google Gemini free tier occasionally experiences temporary load spikes. TubeMind AI's built-in <b>Multi-Model Resilience Chain</b> automatically cascades through <code>gemini-3.5-flash-lite</code>, <code>gemini-3.1-flash-lite</code>, <code>gemini-3.8-flash</code>, and <code>gemini-3.5-flash</code> without crashing your session.
 </details>
 
 <details>
@@ -458,9 +503,14 @@ Or switch directly from the <b>⚙️ AI Model Configuration</b> expander in the
 - [x] 1-Click Markdown Study Notes Export
 - [x] In-Sync embedded video player with jump-to-timestamp seeking
 - [x] Voice dictation (Web Speech API) & Audio response speech synthesis
+- [x] AI Content Repurposing Engine (Viral Shorts clips, X/LinkedIn threads, SEO blog generator)
+- [x] Persistent analysis history & instant cached reload
+- [x] Whisper audio transcription fallback (Groq / OpenAI) for captionless videos
+- [x] Security hardening (no server API keys pre-filled in browser inputs)
+- [x] Pinned `requirements.txt` & live deployment on Streamlit Community Cloud (`https://tubemindai.streamlit.app/`)
 - [x] SaaS-grade modern dark/light web UI
 - [ ] Multi-video playlist comparative synthesis
-- [ ] Direct Whisper audio transcription fallback for videos with zero captions and zero chapters
+- [ ] Cloud-persistent vector database & history backend (e.g., Supabase / Qdrant)
 
 Contributions are welcome! Please feel free to open an issue or submit a Pull Request.
 
@@ -473,5 +523,7 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 ---
 
 <div align="center">
-  <b>Built with ❤️ for AI researchers, content creators, students, and podcast listeners.</b>
+  <b>Built with ❤️ by <a href="https://github.com/AnandPatekhede16">Anand Patekhede</a> (@AnandPatekhede16)</b><br/>
+  <a href="https://tubemindai.streamlit.app/">🌐 Live Demo</a> •
+  <a href="https://github.com/AnandPatekhede16/Youtube-Chatbot_RAG">💻 GitHub Repository</a>
 </div>
