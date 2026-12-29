@@ -419,12 +419,44 @@ with st.sidebar:
             format_func=lambda x: "✨ Google Gemini (Active & Free)" if x == "gemini" else "🤖 OpenAI (GPT-4o-mini)"
         )
         if provider_choice == "gemini":
-            active_key = st.text_input("Gemini API Key", value=GEMINI_API_KEY, type="password")
+            server_key = GEMINI_API_KEY
+            has_server_key = bool(server_key and not server_key.startswith("your_"))
+            user_key_input = st.text_input(
+                "Gemini API Key (Optional Override)",
+                value="",
+                type="password",
+                key="user_gemini_api_key",
+                placeholder="Using server key" if has_server_key else "Paste your Gemini API key",
+            )
+            if has_server_key and not user_key_input:
+                st.caption("🔒 Server Gemini API key is configured.")
+            active_key = user_key_input.strip() or server_key
         else:
-            active_key = st.text_input("OpenAI API Key", value=OPENAI_API_KEY, type="password")
+            server_key = OPENAI_API_KEY
+            has_server_key = bool(server_key and not server_key.startswith("your_"))
+            user_key_input = st.text_input(
+                "OpenAI API Key (Optional Override)",
+                value="",
+                type="password",
+                key="user_openai_api_key",
+                placeholder="Using server key" if has_server_key else "Paste your OpenAI API key",
+            )
+            if has_server_key and not user_key_input:
+                st.caption("🔒 Server OpenAI API key is configured.")
+            active_key = user_key_input.strip() or server_key
 
         st.caption("Optional: Fallback speech recognition for videos without subtitles")
-        groq_key_input = st.text_input("Groq API Key (Fast Whisper Fallback)", value=GROQ_API_KEY, type="password")
+        has_server_groq_key = bool(GROQ_API_KEY and not GROQ_API_KEY.startswith("your_"))
+        user_groq_key_input = st.text_input(
+            "Groq API Key (Fast Whisper Fallback)",
+            value="",
+            type="password",
+            key="user_groq_api_key",
+            placeholder="Using server key" if has_server_groq_key else "Paste your Groq API key",
+        )
+        if has_server_groq_key and not user_groq_key_input:
+            st.caption("🔒 Server Groq API key is configured.")
+        groq_key_input = user_groq_key_input.strip() or GROQ_API_KEY
 
     # Processing Logic
     trigger_process = load_btn or (st.session_state.auto_load_vid is not None)
